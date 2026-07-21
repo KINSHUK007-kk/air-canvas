@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Saved drawings exported by the app
+air-canvas-*.png
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Vercel
+.vercel

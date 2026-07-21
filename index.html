@@ -1,0 +1,107 @@
+<!--
+  Air Canvas — draw in the air with your index finger.
+  Uses the webcam + MediaPipe Hands for real-time hand-landmark tracking,
+  and an HTML5 Canvas for the drawing surface.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Air Canvas — Draw With Your Hand</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- MediaPipe Hands + helpers (loaded from a CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>✷ AIR&nbsp;CANVAS</h1>
+    <span class="tagline">draw in the air · powered by MediaPipe Hands</span>
+  </header>
+
+  <main class="stage">
+    <!-- ================= LEFT: instruction / status panel ================= -->
+    <aside class="panel panel-left">
+      <h2>How to use</h2>
+      <ul class="gesture-list">
+        <li><span class="emoji">☝️</span><div><b>Index finger only</b><br />Draw on the canvas.</div></li>
+        <li><span class="emoji">✌️</span><div><b>Index + Middle up</b><br />Move the air-cursor anywhere on screen (over the side panels too) — <b>without drawing</b>. Buttons/colors highlight as you hover.</div></li>
+        <li><span class="emoji">🤏</span><div><b>Pinch (thumb + index)</b><br />= a click. Pinch over any button/color to select it, drag on the slider to set size, or pinch on a shape to grab &amp; move it.</div></li>
+        <li><span class="emoji">🙌</span><div><b>Both hands (two index tips)</b><br />Makes a rectangle "frame" — the camera inside gets a live filter. Pinch either hand to cycle B&amp;W → Red → Negative → Sepia → Cyan.</div></li>
+        <li><span class="emoji">✋</span><div><b>Open / lower hand</b><br />Lifts the pen (stops a stroke).</div></li>
+      </ul>
+
+      <h2>Status</h2>
+      <div class="status-grid">
+        <div class="status-item"><span>Mode</span><b id="statMode">—</b></div>
+        <div class="status-item"><span>Tool</span><b id="statTool">Brush</b></div>
+        <div class="status-item"><span>Size</span><b id="statSize">6 px</b></div>
+        <div class="status-item"><span>Color</span><b id="statColor">
+          <i class="swatch" id="statColorSwatch"></i></b></div>
+      </div>
+
+      <div class="hint" id="hint">Loading camera &amp; hand model…</div>
+    </aside>
+
+    <!-- ================= CENTER: video + drawing canvases ================= -->
+    <section class="canvas-wrap">
+      <!-- Top toolbar rendered inside the canvas region; hovered in selection mode -->
+      <div class="toolbar" id="toolbar">
+        <!-- colors + tools are injected here by app.js so the hit-boxes stay in sync -->
+      </div>
+
+      <!-- Webcam feed (mirrored). Hidden underlay used only as a texture source. -->
+      <video class="input-video" id="video" playsinline></video>
+
+      <!-- The camera + landmarks overlay -->
+      <canvas class="layer" id="overlay"></canvas>
+
+      <!-- The persistent drawing (what actually gets saved) -->
+      <canvas class="layer" id="draw"></canvas>
+
+      <div class="camera-badge" id="cameraBadge">● LIVE</div>
+    </section>
+
+    <!-- ================= RIGHT: manual controls ================= -->
+    <aside class="panel panel-right">
+      <h2>Colors</h2>
+      <div class="color-row" id="colorRow"><!-- swatches injected by JS --></div>
+
+      <h2>Tools</h2>
+      <div class="btn-col">
+        <button class="btn" data-action="brush">🖌️ Brush</button>
+        <button class="btn" data-action="eraser">🧽 Eraser</button>
+        <button class="btn" data-action="undo">↩️ Undo <small>(Ctrl+Z)</small></button>
+        <button class="btn" data-action="redo">↪️ Redo <small>(Ctrl+Y)</small></button>
+        <button class="btn" data-action="clear">🗑️ Clear All</button>
+        <button class="btn" data-action="save">💾 Save PNG</button>
+      </div>
+
+      <h2>Stroke width</h2>
+      <input type="range" id="sizeSlider" min="2" max="40" value="6" />
+      <div class="size-preview"><span id="sizeLabel">6 px</span><i class="dot" id="sizeDot"></i></div>
+
+      <h2>Camera</h2>
+      <div class="btn-col">
+        <button class="btn" data-action="switchCam">📷 Front / Back</button>
+        <button class="btn" data-action="toggleCam">🎥 Show/Hide feed</button>
+        <button class="btn" data-action="toggleMirror">🔁 Mirror</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Floating hand cursor that can reach every control on the page -->
+  <div id="airCursor" class="air-cursor hidden"></div>
+
+  <footer class="app-footer">
+    Tip: keep your hand ~40–70&nbsp;cm from the webcam in good lighting. All processing runs locally in your browser.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
